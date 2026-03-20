@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Student Portal</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:linear-gradient(#5f2c82,#49a09d);
+text-align:center;
+height:100vh;
+margin:0;
+}
+
+.box{
+background:white;
+width:350px;
+margin:40px auto;
+padding:20px;
+border-radius:10px;
+box-shadow:0 0 10px black;
+}
+
+input,button{
+width:90%;
+padding:8px;
+margin:5px;
+}
+
+button{
+background:#5f2c82;
+color:white;
+border:none;
+}
+
+#main{display:none}
+
+h2{
+color:#5f2c82;
+}
+
+</style>
+
+</head>
+
+<body>
+
+
+<div class="box" id="login">
+
+<h2>Login</h2>
+
+<input id="user" placeholder="Username">
+<input id="pass" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+</div>
+
+
+
+<div id="main">
+
+<div class="box">
+
+<h2>Courses</h2>
+
+<button onclick="loadCourses()">View Courses</button>
+
+<ul id="list"></ul>
+
+</div>
+
+
+<div class="box">
+
+<h2>Register Course</h2>
+
+<input id="course" placeholder="Course Code">
+
+<button onclick="register()">Register</button>
+
+</div>
+
+<div class="box">
+
+<h2>Users</h2>
+
+<button onclick="loadUsers()">View Users</button>
+
+<ul id="userslist"></ul>
+
+</div>
+
+</div>
+
+
+
+<script>
+
+let currentUser="";
+
+function login(){
+
+fetch("/login",{
+
+method:"POST",
+
+headers:{"Content-Type":"application/json"},
+
+body:JSON.stringify({
+
+username:user.value,
+
+password:pass.value
+
+})
+
+})
+
+.then(r=>r.json())
+
+.then(d=>{
+
+if(d.ok){
+
+currentUser=user.value;
+
+document.getElementById("login").style.display="none";
+
+document.getElementById("main").style.display="block";
+
+}
+
+else{
+
+alert("Login Failed");
+
+}
+
+});
+
+}
+
+
+
+function loadCourses(){
+
+fetch("/courses")
+
+.then(r=>r.json())
+
+.then(data=>{
+
+list.innerHTML="";
+
+data.forEach(c=>{
+
+list.innerHTML += "<li>"+c.courseName+" ("+c.courseCode+")</li>";
+
+});
+
+});
+
+}
+
+
+
+function register(){
+
+fetch("/register",{
+
+method:"POST",
+
+headers:{"Content-Type":"application/json"},
+
+body:JSON.stringify({
+
+username:currentUser,
+
+courseCode:course.value
+
+})
+
+})
+
+.then(r=>r.json())
+
+.then(d=>alert("Registered"));
+
+}
+
+function loadUsers(){
+
+fetch("/users")
+
+.then(r=>r.json())
+
+.then(data=>{
+
+userslist.innerHTML="";
+
+data.forEach(u=>{
+
+userslist.innerHTML += "<li>"+u.username+" ("+u.email+")</li>";
+
+});
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
